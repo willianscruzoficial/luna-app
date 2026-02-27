@@ -68,7 +68,7 @@ export default function Home() {
     return (
       <main className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-4">
         <div className="w-full max-w-sm bg-slate-800 rounded-2xl shadow-lg border border-slate-700 p-5">
-          <h1 className="text-lg font-semibold mb-2">🌙 Luna – Privada</h1>
+          <h1 className="text-xl font-bold mb-2 text-center">🌙 Luna</h1>
           <p className="text-xs text-slate-400 mb-3">
             Digite a senha para acessar.
           </p>
