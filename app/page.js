@@ -7,6 +7,11 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // senha digitada na tela
+  const [passwordInput, setPasswordInput] = useState("");
+  // senha “liberada” para usar a API
+  const [password, setPassword] = useState("");
+
   async function handleSend(e) {
     e.preventDefault();
     if (!input.trim()) return;
@@ -20,11 +25,19 @@ export default function Home() {
     try {
       const res = await fetch("/api/luna", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ message: userMessage.content }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: userMessage.content,
+          password,
+        }),
       });
+
+      if (res.status === 401) {
+        setPassword("");
+        setPasswordInput("");
+        alert("Senha incorreta");
+        return;
+      }
 
       const data = await res.json();
 
@@ -50,14 +63,43 @@ export default function Home() {
     }
   }
 
+  // 🔐 Tela de senha
+  if (!password) {
+    return (
+      <main className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-slate-800 rounded-2xl shadow-lg border border-slate-700 p-5">
+          <h1 className="text-lg font-semibold mb-2">🌙 Luna – Privada</h1>
+          <p className="text-xs text-slate-400 mb-3">
+            Digite a senha para acessar.
+          </p>
+
+          <input
+            type="password"
+            className="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm outline-none focus:border-blue-500"
+            placeholder="Senha"
+            value={passwordInput}
+            onChange={(e) => setPasswordInput(e.target.value)}
+          />
+
+          <button
+            className="mt-3 w-full bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium"
+            onClick={() => setPassword(passwordInput)}
+            disabled={!passwordInput.trim()}
+          >
+            Entrar
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-4">
       <div className="w-full max-w-xl bg-slate-800 rounded-2xl shadow-lg flex flex-col overflow-hidden border border-slate-700">
         <header className="px-4 py-3 border-b border-slate-700">
           <h1 className="text-lg font-semibold">🌙 Luna – Chat Inteligente</h1>
           <p className="text-xs text-slate-400">
-            A Luna escolhe automaticamente o melhor modelo (gpt-4o-mini, gpt-4o ou gpt-5.1)
-            para cada mensagem, equilibrando qualidade e custo.
+            A Luna escolhe automaticamente o melhor modelo para cada mensagem.
           </p>
         </header>
 
@@ -71,7 +113,9 @@ export default function Home() {
           {messages.map((msg, index) => (
             <div
               key={index}
-              className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+              className={`flex ${
+                msg.role === "user" ? "justify-end" : "justify-start"
+              }`}
             >
               <div
                 className={`max-w-[75%] rounded-xl px-3 py-2 text-sm ${

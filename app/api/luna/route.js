@@ -9,8 +9,18 @@ const client = new OpenAI({
 
 export async function POST(req) {
   try {
-    const { message } = await req.json();
-    const user_id = "will"; // <<< você pode mudar depois, mas agora está fixo
+    const { message, password } = await req.json();
+
+    // 🔐 Proteção simples (backend)
+    const required = process.env.APP_PASSWORD;
+    if (required && password !== required) {
+      return NextResponse.json(
+        { error: "Não autorizado" },
+        { status: 401 }
+      );
+    }
+
+    const user_id = "will"; // <<< usuário fixo por enquanto
 
     console.log("📌 userId:", user_id);
 
